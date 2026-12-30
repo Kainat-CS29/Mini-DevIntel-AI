@@ -1,0 +1,306 @@
+MINI DEVINTEL AI
+AI PROJECT IDEA VALIDATOR
+Portfolio Project Specification and Implementation Plan
+
+PROJECT OVERVIEW
+Mini DevIntel AI is a lightweight AI-powered project idea validation assistant. It helps students, beginner developers and freelancers evaluate a software idea before they start building it.
+
+A user submits a project idea and a short description. The workflow searches public GitHub repositories for similar projects, retrieves useful repository information, and asks an AI model to produce a practical validation report.
+
+The project is a simplified, one-day portfolio version inspired by the larger DevIntel AI proposal. It focuses only on pre-development research. It does not include code auditing, security scanning, automatic code fixing, GitHub write access, user accounts or a complex dashboard.
+
+MAIN GOAL
+Demonstrate practical use of:
+- n8n workflow automation
+- An AI agent
+- Model Context Protocol (MCP)
+- Custom MCP tools
+- GitHub REST API integration
+- LLM-based analysis
+- Structured output and report generation
+
+TARGET USERS
+- Students planning final-year or semester projects
+- Beginner software developers
+- Freelancers checking an idea before accepting a project
+- Startup founders exploring an early product concept
+
+CORE USER EXPERIENCE
+1. The user submits a project name or idea and explains what it should do.
+2. n8n receives the submitted information.
+3. The AI agent uses MCP tools to research similar public GitHub projects.
+4. The workflow collects repository names, descriptions, URLs and README information when available.
+5. The AI compares the submitted idea with the collected evidence.
+6. The agent returns a clear project validation report.
+
+MVP FEATURES
+1. Project idea input
+   - Project idea or name
+   - Short project description
+   - Optional target audience
+   - Optional preferred technology
+
+2. Similar project discovery
+   - Search public GitHub repositories using the GitHub REST API.
+   - Return a small number of relevant repositories.
+   - Show repository name, description, URL and available metadata.
+   - Do not claim that search results represent every competitor.
+
+3. Repository information retrieval
+   - Retrieve the README for a selected public repository.
+   - Extract useful details such as purpose, features and technologies.
+   - Handle repositories with no README or inaccessible content.
+
+4. AI project analysis
+   - Explain the idea in simple language.
+   - Summarize how similar projects work based on retrieved information.
+   - Identify possible differences and feature opportunities.
+   - Suggest a realistic minimum viable product (MVP).
+   - Recommend a small set of next steps.
+
+5. Validation report
+   - Project idea summary
+   - Similar GitHub projects and source links
+   - Existing features found in the examples
+   - Potential feature gaps or differentiation ideas
+   - Suggested MVP features
+   - Suggested technology options
+   - Risks, assumptions and limitations
+   - Recommended next steps
+
+MCP TOOL SPECIFICATIONS
+Keep the first version to three small tools.
+
+TOOL 1: search_github_projects
+Purpose:
+Search public GitHub repositories related to the user's project idea.
+
+Inputs:
+- search_query: words describing the project
+- optional language: preferred programming language
+- optional result_limit: maximum number of repositories to return
+
+Outputs:
+- repository name
+- repository URL
+- short description
+- primary language, when available
+- stars and update information, when available
+
+Implementation:
+Use the public GitHub REST API repository search endpoint. Respect GitHub's unauthenticated rate limits. A token may be added later if needed, but it is not required for a basic demonstration.
+
+TOOL 2: get_repository_readme
+Purpose:
+Retrieve README content from a public GitHub repository.
+
+Inputs:
+- owner: repository owner
+- repository: repository name
+
+Outputs:
+- README text, where available
+- repository URL
+- a clear message if the README is missing or cannot be retrieved
+
+Implementation:
+Use the GitHub REST API. Decode the returned README content when it is provided as Base64. Limit the amount of text passed to the AI model so that large README files do not overwhelm the workflow.
+
+TOOL 3: analyze_project_idea
+Purpose:
+Produce a structured validation analysis using the user's idea and the research collected by the workflow.
+
+Inputs:
+- project_idea
+- project_description
+- target_audience, if supplied
+- similar_repository_results
+- README_summaries, if available
+
+Outputs:
+- idea_summary
+- similarity_analysis
+- possible_differentiators
+- suggested_mvp
+- technology_suggestions
+- risks_and_limitations
+- next_steps
+
+Implementation:
+This can be implemented as an AI analysis step in the n8n workflow using a structured prompt. If it is exposed as a custom MCP tool, keep the tool's input and output schema simple. Do not make the AI invent competitor details or claim that a feature gap is proven without evidence.
+
+SIMPLE SYSTEM ARCHITECTURE
+User
+  |
+  v
+n8n Form or Chat Trigger
+  |
+  v
+Input Validation and Preparation
+  |
+  v
+n8n AI Agent
+  |
+  v
+MCP Client Connection
+  |
+  v
+Mini DevIntel MCP Server (Python + FastMCP)
+  |
+  +--> search_github_projects
+  |
+  +--> get_repository_readme
+  |
+  +--> analyze_project_idea (optional MCP exposure)
+  |
+  v
+AI prepares the final structured report
+  |
+  v
+Respond to user / save report
+
+RECOMMENDED WORKFLOW
+1. Start the workflow with an n8n Form Trigger, Chat Trigger or Webhook.
+2. Collect the project idea and description.
+3. Validate that the required fields are not empty.
+4. Send the request to the n8n AI Agent.
+5. Connect the agent to the custom MCP server.
+6. Allow the agent to search GitHub for relevant public repositories.
+7. Retrieve README information for a small selection of useful results.
+8. Pass the collected evidence to the AI analysis prompt.
+9. Return the report to the user in a readable format.
+10. Optionally save the report to a local file or Google Sheets.
+
+RECOMMENDED TECHNOLOGY STACK
+- Workflow automation: n8n
+- MCP server: Python
+- MCP framework: FastMCP
+- Repository research: GitHub REST API
+- AI model: Ollama with a locally available model, if the computer supports it
+- Alternative AI model: an existing free-tier or low-cost model provider, subject to its current limits
+- Optional report storage: local text/Markdown file or Google Sheets
+- Optional user interface: n8n chat or form
+
+FREE-FIRST APPROACH
+- Run n8n locally using Docker or another supported local installation to avoid a paid hosted n8n subscription.
+- Use Python and FastMCP, which are available as open-source tools.
+- Use the public GitHub API for public repository searches, within its rate limits.
+- Use Ollama for local model inference if the computer has sufficient memory and processing capability.
+- Begin with n8n's built-in chat or form interface. Do not build a separate React website for the first version.
+- Avoid paid APIs, paid databases and paid hosting in the MVP.
+- Free tiers and service limits can change. Check the current terms before deployment.
+
+AI AGENT INSTRUCTIONS
+The AI agent should:
+- Ask for clarification when the project idea is too vague.
+- Search for relevant public repositories before making comparisons.
+- Base claims about existing projects on retrieved repository descriptions and README content.
+- Include source links so users can inspect the evidence.
+- Separate verified information from assumptions and suggestions.
+- Explain that GitHub search results are examples, not a complete market survey.
+- Never invent repository names, features, pricing, user reviews or statistics.
+- Never describe an idea as guaranteed to succeed or fail.
+- Give practical recommendations suitable for a beginner's first version.
+- Keep the final report clear, concise and organized.
+
+SAMPLE USER REQUEST
+Project idea:
+AI-powered attendance management system
+
+Description:
+A web application for teachers to record student attendance, view attendance summaries and notify students when attendance is low.
+
+Target audience:
+Schools and colleges
+
+SAMPLE REPORT STRUCTURE
+1. Idea overview
+2. Similar public GitHub projects
+3. What existing examples appear to offer
+4. Possible ways to make this idea different
+5. Recommended MVP features
+6. Suggested technology stack
+7. Risks and unanswered questions
+8. Recommended next steps
+9. Research links
+
+ONE-DAY BUILD PLAN
+Phase 1 — Setup (about 45 minutes)
+- Create the project folder and Python virtual environment.
+- Install FastMCP and required Python packages.
+- Confirm that the MCP server starts.
+
+Phase 2 — MCP tools (about 90 minutes)
+- Implement GitHub repository search.
+- Implement README retrieval.
+- Test both tools independently with public repositories.
+
+Phase 3 — n8n integration (about 60 minutes)
+- Create an n8n form, chat or webhook trigger.
+- Configure the AI Agent.
+- Connect the MCP server using a compatible MCP client/tool integration.
+- Test tool discovery and tool calls.
+
+Phase 4 — AI analysis (about 60 minutes)
+- Write the agent instructions.
+- Add evidence-based analysis and structured report formatting.
+- Test with two or three different project ideas.
+
+Phase 5 — Final testing and portfolio preparation (about 60 minutes)
+- Test missing input and repositories without README files.
+- Check that source links are included.
+- Save example outputs.
+- Add a README.md to the GitHub project.
+- Record a short demonstration video or screenshots.
+
+The exact time depends on the local setup, model speed and troubleshooting. If MCP integration takes longer, finish the two GitHub tools first and keep the analysis step inside n8n.
+
+OUT OF SCOPE FOR VERSION 1
+Do not build these features in the one-day MVP:
+- 16 specialized tools
+- GitHub OAuth or private repository access
+- Automatic code execution
+- Code-quality or security scanning
+- Automatic code fixes or pull requests
+- Competitor review scraping
+- Complex multi-agent architecture
+- PostgreSQL database
+- User authentication and roles
+- A large custom web dashboard
+- Paid search APIs
+
+TEST CASES
+1. A clear project idea returns relevant public repositories and an analysis.
+2. A vague idea results in a clarification request.
+3. A repository without a README is handled gracefully.
+4. An invalid or unavailable repository returns a useful error.
+5. The report includes links to the repositories used.
+6. The AI clearly labels assumptions and does not invent evidence.
+7. A GitHub API rate-limit response is handled with a clear message.
+
+EXPECTED DELIVERABLES
+- Python MCP server source code
+- Three documented tool specifications (two essential GitHub tools and one analysis capability)
+- n8n workflow export
+- Agent system prompt
+- Example project validation report
+- GitHub repository with setup instructions
+- Screenshots or a short demonstration video
+
+PORTFOLIO DESCRIPTION
+Mini DevIntel AI is an MCP-powered project idea validation assistant built with n8n, Python, FastMCP and the GitHub REST API. It researches similar public repositories and uses an AI agent to produce evidence-based project summaries, differentiation ideas and MVP recommendations. The project demonstrates workflow automation, custom MCP tools, API integration and practical LLM orchestration.
+
+FUTURE ENHANCEMENTS
+After the MVP works, consider adding:
+- Search results from additional public sources
+- More detailed competitor comparison
+- Export reports as PDF
+- Save previous research reports
+- A simple Streamlit dashboard
+- Optional technology-stack recommendations
+- A user feedback mechanism
+
+PROJECT SUCCESS CRITERIA
+The MVP is complete when a user can submit a software idea, the n8n workflow can call the MCP server, the GitHub tools return usable public repository information, and the AI produces a structured report with source links and clearly stated limitations.
+
+END OF PROJECT SPECIFICATION

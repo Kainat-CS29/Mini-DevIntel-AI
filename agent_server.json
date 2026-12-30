@@ -1,0 +1,806 @@
+{
+  "name": "agent_server",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "026cfd9d-3132-4f39-9b2d-c60476f61dda",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1JzB4SLiBdiuartX5_OWc70NBUMDACZ3Z",
+          "mode": "list",
+          "cachedResultName": "Mini_DevIntel_AI_Project_Specification.txt",
+          "cachedResultUrl": "https://drive.google.com/file/d/1JzB4SLiBdiuartX5_OWc70NBUMDACZ3Z/view?usp=drivesdk"
+        },
+        "options": {}
+      },
+      "id": "a718d5a5-e2e5-4080-a4a5-157f7d71ec08",
+      "name": "Download file",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        176,
+        -64
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "7WlwOdM0Z5W6LeoW",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "id": "b9c956a4-81c0-4898-b009-35191643005f",
+      "name": "Simple Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        -48
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "73b376ed-e79e-4270-930a-27fb8c00261c",
+      "name": "Embeddings Gemini",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        384,
+        144
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Y3xPNMDbOhtVvsu4",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "id": "37ba2eba-5449-4b03-8a52-b7d9c4266c86",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "path": "ff1f688e-4cd2-4a4c-8246-c8476cec08c3"
+      },
+      "id": "8aa8ec5c-9190-45e4-9edc-28f70a16ae00",
+      "name": "MCP Server Trigger",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        304,
+        352
+      ],
+      "webhookId": "ff1f688e-4cd2-4a4c-8246-c8476cec08c3"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use this vector store to extract information related to  AI project Specification\nSearch the Mini DevIntel AI knowledge base for relevant information about software project ideas, project validation, MVP development, software technologies, GitHub repository analysis, competitor research, feature identification, and software development best practices.\n\nUse this tool to retrieve relevant reference information when analyzing a user's project idea. Use the retrieved information to provide accurate project recommendations, identify potential feature gaps, suggest suitable technologies, and recommend practical MVP features.\n\nAlways base answers on the retrieved information where applicable. Do not invent facts or claim that information is verified when it is not available in the knowledge base.",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        },
+        "topK": 2
+      },
+      "id": "3f47b873-f413-4341-9dcf-44b73639ed35",
+      "name": "Simple Vector Store1",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        304,
+        576
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "bb1c9fd7-f4e0-4b3d-8c1e-ad13f374c476",
+      "name": "Embeddings Gemini1",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        336,
+        752
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Y3xPNMDbOhtVvsu4",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "id": "2e1a5a6b-57c3-41c8-9225-d9e2bee67ce7",
+      "name": "Send a message in Gmail",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.3,
+      "position": [
+        176,
+        560
+      ],
+      "webhookId": "42222c26-58f2-412e-8d8c-91cfc4195b73",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "07o3YEBH3ynoCvTg",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "d189291f-11ad-4728-8146-26ffc18dba85",
+      "name": "Calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        832,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Makes an HTTP request and returns the response data related to AI project idea validator",
+        "url": "https://docs.github.com/en/rest?utm_source=chatgpt.com&apiVersion=2026-03-10",
+        "options": {}
+      },
+      "id": "46846b0a-230e-40c9-8d27-f859ee704cdf",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        928,
+        784
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Makes an HTTP request and returns the response data\n",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer tvly-1EbmX0-1rEH2yuZVmeuRq3Uk8GvW1KgO5Hr1UXXZBOqW76cDH"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "Who is Leo Messi?"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6efacda5-dffe-4d80-b483-e33662d5f468",
+      "name": "Tavily",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        400,
+        1072
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a11f37ff-1e40-4bc3-a8b3-930cddb2a0b0",
+      "name": "Wikipedia",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        688,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1eUXhxKuAXBzZD8PgcL6Ocxh8uevW9GGfvVR_fPWRt0M",
+          "mode": "list",
+          "cachedResultName": "AI_Project_Idea_Validator",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1eUXhxKuAXBzZD8PgcL6Ocxh8uevW9GGfvVR_fPWRt0M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Project Validation Records",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1eUXhxKuAXBzZD8PgcL6Ocxh8uevW9GGfvVR_fPWRt0M/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Submission ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Submission_ID', ``, 'string') }}",
+            "Submission Date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Submission_Date', ``, 'string') }}",
+            "Project Idea": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Project_Idea', ``, 'string') }}",
+            "Project Description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Project_Description', ``, 'string') }}",
+            "Target Audience": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Target_Audience', ``, 'string') }}",
+            "Preferred Technology": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Preferred_Technology', ``, 'string') }}",
+            "Problem Being Solved": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Problem_Being_Solved', ``, 'string') }}",
+            "Expected Outcome": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Expected_Outcome', ``, 'string') }}",
+            "Similar GitHub Projects": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Similar_GitHub_Projects', ``, 'string') }}",
+            "GitHub Repository URLs": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('GitHub_Repository_URLs', ``, 'string') }}",
+            "Repository Descriptions": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Repository_Descriptions', ``, 'string') }}",
+            "Programming Languages": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Programming_Languages', ``, 'string') }}",
+            "GitHub Stars": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('GitHub_Stars', ``, 'string') }}",
+            "README Links": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('README_Links', ``, 'string') }}",
+            "Existing Features Found": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Existing_Features_Found', ``, 'string') }}",
+            "Similar Products or Websites": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Similar_Products_or_Websites', ``, 'string') }}",
+            "Source URLs": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Source_URLs', ``, 'string') }}",
+            "Key Research Findings": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Key_Research_Findings', ``, 'string') }}",
+            "Existing Product Features": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Existing_Product_Features', ``, 'string') }}",
+            "Potential Feature Gaps": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Potential_Feature_Gaps', ``, 'string') }}",
+            "Competitor Research Summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Competitor_Research_Summary', ``, 'string') }}",
+            "Idea Summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Idea_Summary', ``, 'string') }}",
+            "Similar Solutions Summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Similar_Solutions_Summary', ``, 'string') }}",
+            "Potential Differentiators": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Potential_Differentiators', ``, 'string') }}",
+            "Recommended MVP Features": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Recommended_MVP_Features', ``, 'string') }}",
+            "Suggested Technologies": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Suggested_Technologies', ``, 'string') }}",
+            "Technical Challenges": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Technical_Challenges', ``, 'string') }}",
+            "Additional Notes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Additional_Notes', ``, 'string') }}",
+            "Final Validation Report": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Final_Validation_Report', ``, 'string') }}",
+            "Report Generated Date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Report_Generated_Date', ``, 'string') }}",
+            "Validation Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Validation_Status', ``, 'string') }}",
+            "Evidence Quality": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Evidence_Quality', ``, 'string') }}",
+            "Recommended Next Steps": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Recommended_Next_Steps', ``, 'string') }}",
+            "Risks and Assumptions": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Risks_and_Assumptions', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Submission ID",
+              "displayName": "Submission ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Submission Date",
+              "displayName": "Submission Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Project Idea",
+              "displayName": "Project Idea",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Project Description",
+              "displayName": "Project Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Target Audience",
+              "displayName": "Target Audience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Preferred Technology",
+              "displayName": "Preferred Technology",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Problem Being Solved",
+              "displayName": "Problem Being Solved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Expected Outcome",
+              "displayName": "Expected Outcome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Similar GitHub Projects",
+              "displayName": "Similar GitHub Projects",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "GitHub Repository URLs",
+              "displayName": "GitHub Repository URLs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Repository Descriptions",
+              "displayName": "Repository Descriptions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Programming Languages",
+              "displayName": "Programming Languages",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "GitHub Stars",
+              "displayName": "GitHub Stars",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "README Links",
+              "displayName": "README Links",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Existing Features Found",
+              "displayName": "Existing Features Found",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Similar Products or Websites",
+              "displayName": "Similar Products or Websites",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Source URLs",
+              "displayName": "Source URLs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Key Research Findings",
+              "displayName": "Key Research Findings",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Existing Product Features",
+              "displayName": "Existing Product Features",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Potential Feature Gaps",
+              "displayName": "Potential Feature Gaps",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Competitor Research Summary",
+              "displayName": "Competitor Research Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Idea Summary",
+              "displayName": "Idea Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Similar Solutions Summary",
+              "displayName": "Similar Solutions Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Potential Differentiators",
+              "displayName": "Potential Differentiators",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Recommended MVP Features",
+              "displayName": "Recommended MVP Features",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Suggested Technologies",
+              "displayName": "Suggested Technologies",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Technical Challenges",
+              "displayName": "Technical Challenges",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Risks and Assumptions",
+              "displayName": "Risks and Assumptions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Recommended Next Steps",
+              "displayName": "Recommended Next Steps",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Evidence Quality",
+              "displayName": "Evidence Quality",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Validation Status",
+              "displayName": "Validation Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Report Generated Date",
+              "displayName": "Report Generated Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Final Validation Report",
+              "displayName": "Final Validation Report",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Additional Notes",
+              "displayName": "Additional Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "22f3c8fc-ade1-4c4a-9efe-e0ba8fb615af",
+      "name": "Append row in sheet in Google Sheets",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        528,
+        944
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "1O8lIzevS6BlXnMB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "kainatbibi2973@gmail.com",
+          "mode": "list",
+          "cachedResultName": "kainatbibi2973@gmail.com"
+        },
+        "additionalFields": {}
+      },
+      "id": "dd51ada8-54d8-4065-a8ce-2929ce775111",
+      "name": "Create an event in Google Calendar",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        784,
+        944
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "IgC904ieu6BVyC3b",
+          "name": "Google Calendar account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "ffdef0a9-b1c2-411a-b6f4-15e11d433f20",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2c9a0d49ad4e447836b19c7be0a6237dd25b74f225ff46b2241e73bebd485e36"
+  },
+  "nodeGroups": [],
+  "id": "r29bi4dXq8J0N9co",
+  "tags": []
+}
